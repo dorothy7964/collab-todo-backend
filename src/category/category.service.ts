@@ -124,7 +124,7 @@ export class CategoryService {
         group.id,
         user.id,
       );
-      console.log('📢 [category.service.ts:127]', isGroupMember);
+
       if (!isGroupMember) {
         return {
           ok: false,

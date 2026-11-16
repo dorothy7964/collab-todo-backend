@@ -27,6 +27,7 @@ export class CategoryResolver {
   constructor(private readonly categoryService: CategoryService) {}
 
   // 카테고리 상세조회
+  @Role(['USER'])
   @Query(() => CategoryOutput)
   category(
     @AuthUser() authUser: User,
@@ -36,6 +37,7 @@ export class CategoryResolver {
   }
 
   // 카테고리 목록조회
+  @Role(['USER'])
   @Query(() => GetCategoriesOutput)
   getCategories(
     @AuthUser() authUser: User,
@@ -55,6 +57,7 @@ export class CategoryResolver {
   }
 
   // 카테고리 수정
+  @Role(['USER'])
   @Mutation(() => UpdateCategoryOutput)
   async updateCategory(
     @AuthUser() authUser: User,
@@ -64,6 +67,7 @@ export class CategoryResolver {
   }
 
   // 카테고리 삭제 (Hard Delete)
+  @Role(['USER'])
   @Mutation(() => DeleteCategoryOutput)
   async deleteCategory(
     @AuthUser() user: User,
