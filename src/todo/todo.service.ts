@@ -37,6 +37,10 @@ import {
   CreatePersonalTodoOutput,
 } from './dtos/create-personal-todo-dto';
 import { PersonalCategoryService } from '@/personal-category/personal-category.service';
+import {
+  GetPersonalCategoryTodosInput,
+  GetPersonalCategoryTodosOutput,
+} from './dtos/get-personal-category-todos.dto';
 
 @Injectable()
 export class TodoService {
@@ -197,7 +201,6 @@ export class TodoService {
       }
 
       // 조회 쿼리 생성
-
       const query = this.todo
         .createQueryBuilder('todo')
         .where('todo.categoryId = :categoryId', { categoryId });
@@ -306,53 +309,6 @@ export class TodoService {
       return {
         ok: false,
         error: '완료된 할 일을 조회할 수 없습니다.',
-      };
-    }
-  }
-
-  // [사용자 개인] 할일 생성
-  async createPersonalTodo(
-    authUser: User,
-    createPersonalTodoInput: CreatePersonalTodoInput,
-  ): Promise<CreatePersonalTodoOutput> {
-    try {
-      const { personalCategoryId, ...todoData } = createPersonalTodoInput;
-
-      const personalCategory =
-        await this.personalCategoryService.findPersonalCategoryById(
-          personalCategoryId,
-        );
-
-      if (!personalCategory) {
-        return {
-          ok: false,
-          error: '개인 카테고리를 찾을 수 없습니다.',
-        };
-      }
-
-      if (authUser.id !== personalCategory.user.id) {
-        return {
-          ok: false,
-          error: '개인 카테고리만 접근이 가능합니다',
-        };
-      }
-
-      const newTodo = this.todo.create({
-        ...todoData,
-        author: authUser,
-        personalCategory,
-      });
-
-      const personalTodo = await this.todo.save(newTodo);
-
-      return {
-        ok: true,
-        todoId: personalTodo.id,
-      };
-    } catch {
-      return {
-        ok: false,
-        error: '개인 할 일 생성에 실패했습니다.',
       };
     }
   }
@@ -731,6 +687,102 @@ export class TodoService {
       return {
         ok: false,
         error: '카테고리를 삭제할 수 없습니다.',
+      };
+    }
+  }
+
+  // [사용자 개인] 할일 생성
+  async createPersonalTodo(
+    authUser: User,
+    createPersonalTodoInput: CreatePersonalTodoInput,
+  ): Promise<CreatePersonalTodoOutput> {
+    try {
+      const { personalCategoryId, ...todoData } = createPersonalTodoInput;
+
+      const personalCategory =
+        await this.personalCategoryService.findPersonalCategoryById(
+          personalCategoryId,
+        );
+
+      if (!personalCategory) {
+        return {
+          ok: false,
+          error: '개인 카테고리를 찾을 수 없습니다.',
+        };
+      }
+
+      if (authUser.id !== personalCategory.user.id) {
+        return {
+          ok: false,
+          error: '개인 카테고리만 접근이 가능합니다',
+        };
+      }
+
+      const newTodo = this.todo.create({
+        ...todoData,
+        author: authUser,
+        personalCategory,
+      });
+
+      const personalTodo = await this.todo.save(newTodo);
+
+      return {
+        ok: true,
+        todoId: personalTodo.id,
+      };
+    } catch {
+      return {
+        ok: false,
+        error: '개인 할 일 생성에 실패했습니다.',
+      };
+    }
+  }
+
+  //[사용자 개인] 카테고리별 해야 할 일 조회
+  async getPersonalTodosByCategory(
+    getPersonalCategoryTodosInput: GetPersonalCategoryTodosInput,
+  ): Promise<GetPersonalCategoryTodosOutput> {
+    try {
+      const { personalCategoryId } = getPersonalCategoryTodosInput;
+      const personalCategory =
+        await this.personalCategoryService.findPersonalCategoryById(
+          personalCategoryId,
+        );
+
+      if (!personalCategory) {
+        return {
+          ok: false,
+          error: '개인 카테고리를 찾을 수 없습니다.',
+        };
+      }
+
+      const todos = await this.todo.find({
+        where: {
+          personalCategory: {
+            id: personalCategoryId,
+          },
+          status: Not(TodoStatus.COMPLETED),
+        },
+        order: {
+          updatedAt: 'DESC',
+        },
+      });
+
+      if (todos.length === 0) {
+        return {
+          ok: false,
+          error: '개인 해야할 할 일이 없습니다.',
+        };
+      }
+
+      return {
+        ok: true,
+        todos,
+      };
+    } catch {
+      return {
+        ok: false,
+        error: '개인 해야 할 일을 조회할 수 없습니다.',
       };
     }
   }

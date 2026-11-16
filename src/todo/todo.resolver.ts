@@ -44,6 +44,10 @@ import {
   CreatePersonalTodoInput,
   CreatePersonalTodoOutput,
 } from './dtos/create-personal-todo-dto';
+import {
+  GetPersonalCategoryTodosInput,
+  GetPersonalCategoryTodosOutput,
+} from './dtos/get-personal-category-todos.dto';
 
 @Resolver(() => Todo)
 export class TodoResolver {
@@ -149,19 +153,6 @@ export class TodoResolver {
     return this.todoService.getCompletedTodos(getCompletedTodosInput);
   }
 
-  // [사용자 개인] 할일 생성
-  @Role(['USER'])
-  @Mutation(() => CreatePersonalTodoOutput)
-  createPersonalTodo(
-    @Args('input') createPersonalTodoInput: CreatePersonalTodoInput,
-    @AuthUser() authUser: User,
-  ): Promise<CreatePersonalTodoOutput> {
-    return this.todoService.createPersonalTodo(
-      authUser,
-      createPersonalTodoInput,
-    );
-  }
-
   // 할 일 생성
   @Role(['USER'])
   @Mutation(() => CreateTodoOutput)
@@ -212,5 +203,29 @@ export class TodoResolver {
     @Args('input') deleteTodoInput: DeleteTodoInput,
   ): Promise<DeleteTodoOutput> {
     return this.todoService.deleteTodo(authUser, deleteTodoInput);
+  }
+
+  // [사용자 개인] 할일 생성
+  @Role(['USER'])
+  @Mutation(() => CreatePersonalTodoOutput)
+  createPersonalTodo(
+    @Args('input') createPersonalTodoInput: CreatePersonalTodoInput,
+    @AuthUser() authUser: User,
+  ): Promise<CreatePersonalTodoOutput> {
+    return this.todoService.createPersonalTodo(
+      authUser,
+      createPersonalTodoInput,
+    );
+  }
+
+  // [사용자 개인] 카테고리별 할 일 목록 조회
+  @Role(['Any'])
+  @Query(() => GetPersonalCategoryTodosOutput)
+  getPersonalTodosByCategory(
+    @Args('input') getPersonalCategoryTodosInput: GetPersonalCategoryTodosInput,
+  ): Promise<GetPersonalCategoryTodosOutput> {
+    return this.todoService.getPersonalTodosByCategory(
+      getPersonalCategoryTodosInput,
+    );
   }
 }
