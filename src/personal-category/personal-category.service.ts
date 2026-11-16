@@ -30,11 +30,14 @@ export class PersonalCategoryService {
 
   // 개인 카테고리 존재 여부 및 그룹 소속 확인 (내부용)
   async findPersonalCategoryById(
-    categoryId: number,
+    personalCategoryId: number,
   ): Promise<PersonalCategory | null> {
     return this.personalCategory.findOne({
       where: {
-        id: categoryId,
+        id: personalCategoryId,
+      },
+      relations: {
+        user: true,
       },
     });
   }

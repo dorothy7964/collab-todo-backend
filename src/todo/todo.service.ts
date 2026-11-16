@@ -32,6 +32,11 @@ import {
 import { GroupMemberService } from '@/group-member/group-member.service';
 import { PubSub } from 'graphql-subscriptions';
 import { PUB_SUB } from '@/common/pubsub.constants';
+import {
+  CreatePersonalTodoInput,
+  CreatePersonalTodoOutput,
+} from './dtos/create-personal-todo-dto';
+import { PersonalCategoryService } from '@/personal-category/personal-category.service';
 
 @Injectable()
 export class TodoService {
@@ -40,6 +45,7 @@ export class TodoService {
     @InjectRepository(Todo)
     private readonly todo: Repository<Todo>,
     private readonly categoryService: CategoryService,
+    private readonly personalCategoryService: PersonalCategoryService,
     private readonly userService: UserService,
     private readonly groupMemberService: GroupMemberService,
   ) {}
@@ -300,6 +306,53 @@ export class TodoService {
       return {
         ok: false,
         error: '완료된 할 일을 조회할 수 없습니다.',
+      };
+    }
+  }
+
+  // [사용자 개인] 할일 생성
+  async createPersonalTodo(
+    authUser: User,
+    createPersonalTodoInput: CreatePersonalTodoInput,
+  ): Promise<CreatePersonalTodoOutput> {
+    try {
+      const { personalCategoryId, ...todoData } = createPersonalTodoInput;
+
+      const personalCategory =
+        await this.personalCategoryService.findPersonalCategoryById(
+          personalCategoryId,
+        );
+
+      if (!personalCategory) {
+        return {
+          ok: false,
+          error: '개인 카테고리를 찾을 수 없습니다.',
+        };
+      }
+
+      if (authUser.id !== personalCategory.user.id) {
+        return {
+          ok: false,
+          error: '개인 카테고리만 접근이 가능합니다',
+        };
+      }
+
+      const newTodo = this.todo.create({
+        ...todoData,
+        author: authUser,
+        personalCategory,
+      });
+
+      const personalTodo = await this.todo.save(newTodo);
+
+      return {
+        ok: true,
+        todoId: personalTodo.id,
+      };
+    } catch {
+      return {
+        ok: false,
+        error: '개인 할 일 생성에 실패했습니다.',
       };
     }
   }

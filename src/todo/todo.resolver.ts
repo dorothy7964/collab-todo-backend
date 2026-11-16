@@ -40,6 +40,10 @@ import { Role } from '@/auth/role.decorator';
 import { Todo } from './entities/todo.entity';
 import { TodoStatusUpdatedSubscription } from './dtos/sub-update-todo-status.dto';
 import { TodoCreatedSubscription } from './dtos/sub-create-todo-status.dto';
+import {
+  CreatePersonalTodoInput,
+  CreatePersonalTodoOutput,
+} from './dtos/create-personal-todo-dto';
 
 @Resolver(() => Todo)
 export class TodoResolver {
@@ -95,8 +99,6 @@ export class TodoResolver {
       payload: { todoCreated: TodoCreatedSubscription },
       variables: { groupId: number },
     ) => {
-      console.log('📢 [todo.resolver.ts:98]todoCreated', payload.todoCreated);
-      console.log('📢 [todo.resolver.ts:98]todoCreated', variables.groupId);
       return payload.todoCreated.groupId === variables.groupId;
     },
     resolve: (payload: { todoCreated: TodoCreatedSubscription }) => {
@@ -145,6 +147,19 @@ export class TodoResolver {
     @Args('input') getCompletedTodosInput: GetCompletedTodosInput,
   ): Promise<GetCategoryTodosOutput> {
     return this.todoService.getCompletedTodos(getCompletedTodosInput);
+  }
+
+  // [사용자 개인] 할일 생성
+  @Role(['USER'])
+  @Mutation(() => CreatePersonalTodoOutput)
+  createPersonalTodo(
+    @Args('input') createPersonalTodoInput: CreatePersonalTodoInput,
+    @AuthUser() authUser: User,
+  ): Promise<CreatePersonalTodoOutput> {
+    return this.todoService.createPersonalTodo(
+      authUser,
+      createPersonalTodoInput,
+    );
   }
 
   // 할 일 생성
