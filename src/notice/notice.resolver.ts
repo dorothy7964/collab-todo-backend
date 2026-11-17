@@ -1,21 +1,29 @@
 import { AuthUser } from '@/auth/auth-user.decorator';
 import { Role } from '@/auth/role.decorator';
-import { User } from '@/user/entities/user.entity';
-import { Args, Int, Mutation, Resolver, Subscription } from '@nestjs/graphql';
-import {
-  CreateSystemNoticeInput,
-  CreateSystemNoticeOutput,
-} from './dtos/create-system-notice.dto';
-import { Notice } from './entities/notice.entity';
-import { NoticeService } from './notice.service';
-import { Inject } from '@nestjs/common';
 import { PUB_SUB } from '@/common/pubsub.constants';
+import { User } from '@/user/entities/user.entity';
+import { Inject } from '@nestjs/common';
+import {
+  Args,
+  Int,
+  Mutation,
+  Query,
+  Resolver,
+  Subscription,
+} from '@nestjs/graphql';
 import { PubSub } from 'graphql-subscriptions';
 import {
   CreateGroupNoticeInput,
   CreateGroupNoticeOutput,
 } from './dtos/create-group-notice.dto';
+import {
+  CreateSystemNoticeInput,
+  CreateSystemNoticeOutput,
+} from './dtos/create-system-notice.dto';
+import { GetNoticesInput, GetoticesOutput } from './dtos/get-notices.dto';
 import { GroupNoticeCreatedSubscription } from './dtos/sub-group-create-notice.dto';
+import { Notice } from './entities/notice.entity';
+import { NoticeService } from './notice.service';
 
 @Resolver(() => Notice)
 export class NoticeResolver {
@@ -23,6 +31,16 @@ export class NoticeResolver {
     private readonly noticeService: NoticeService,
     @Inject(PUB_SUB) private readonly pubSub: PubSub,
   ) {}
+
+  // 알림 목록 조회
+  @Role(['USER'])
+  @Query(() => GetoticesOutput)
+  async getNotices(
+    @AuthUser() authUser: User,
+    @Args('input') getNoticesInput: GetNoticesInput,
+  ): Promise<GetoticesOutput> {
+    return this.noticeService.getNotices(authUser, getNoticesInput);
+  }
 
   /* 새 공지 실시간 수신 이벤트 구독 */
   @Subscription(() => Notice)
@@ -45,7 +63,7 @@ export class NoticeResolver {
     },
   })
   groupNoticeCreated(@Args('groupId', { type: () => Int }) groupId: number) {
-    console.log('📢 [todo.resolver.ts:todoStatusUpdated groupId]', groupId);
+    console.log('📢 [notice.resolver.ts:48]', groupId);
     return this.pubSub.asyncIterableIterator('groupNoticeCreated');
   }
 

@@ -15,6 +15,8 @@ import {
 } from './dtos/create-system-notice.dto';
 import { Notice } from './entities/notice.entity';
 import { NoticeType } from './enums/notice-type.enum';
+import { GetNoticesInput, GetoticesOutput } from './dtos/get-notices.dto';
+import { GroupMemberService } from '@/group-member/group-member.service';
 
 @Injectable()
 export class NoticeService {
@@ -23,7 +25,66 @@ export class NoticeService {
     @InjectRepository(Notice)
     private readonly notice: Repository<Notice>,
     private readonly groupService: GroupService,
+    private readonly groupMemberService: GroupMemberService,
   ) {}
+
+  // 알림 목록 조회
+  async getNotices(
+    user: User,
+    getNoticesInput: GetNoticesInput,
+  ): Promise<GetoticesOutput> {
+    try {
+      const { type, groupId } = getNoticesInput;
+
+      let notices: Notice[] = [];
+      switch (type) {
+        case NoticeType.SYSTEM:
+          notices = await this.notice.find({
+            where: { type: NoticeType.SYSTEM },
+            order: { createdAt: 'DESC' },
+          });
+          break;
+        case NoticeType.GROUP:
+          notices = await this.notice.find({
+            where: { type: NoticeType.GROUP, group: { id: groupId } },
+            order: { createdAt: 'DESC' },
+          });
+          break;
+
+        default:
+          break;
+      }
+
+      // 그룹 멤버 여부 확인
+      if (type === NoticeType.GROUP) {
+        const isGroupMember = await this.groupMemberService.findGroupMember(
+          groupId,
+          user.id,
+        );
+
+        if (!isGroupMember) {
+          return {
+            ok: false,
+            error: '그룹 멤버만 알림 목록을 조회할 수 있습니다.',
+          };
+        }
+      }
+
+      if (notices.length === 0) {
+        return {
+          ok: false,
+          error: '조회된 알림이 없습니다.',
+        };
+      }
+
+      return { ok: true, notices };
+    } catch {
+      return {
+        ok: false,
+        error: '알림 목록을 조회할 수 없습니다.',
+      };
+    }
+  }
 
   // 시스템 알림 생성
   async createSystemNotice(
