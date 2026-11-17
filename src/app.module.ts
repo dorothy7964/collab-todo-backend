@@ -20,6 +20,9 @@ import { User } from './user/entities/user.entity';
 import { UserModule } from './user/user.module';
 import { PersonalCategoryModule } from './personal-category/personal-category.module';
 import { PersonalCategory } from './personal-category/entities/personal-category.entity';
+import { NoticeModule } from './notice/notice.module';
+import { Notice } from './notice/entities/notice.entity';
+import { NoticeConfirmation } from './notice/entities/notice-confirmation.entity';
 
 type GraphQLWsContext = {
   connectionParams?: Record<string, unknown>;
@@ -69,6 +72,8 @@ type GraphQLContextOptions = {
         Category,
         PersonalCategory,
         Todo,
+        Notice,
+        NoticeConfirmation,
       ],
     }),
     GraphQLModule.forRootAsync<ApolloDriverConfig>({
@@ -143,6 +148,7 @@ type GraphQLContextOptions = {
     CategoryModule,
     PersonalCategoryModule,
     TodoModule,
+    NoticeModule,
   ],
 })
 export class AppModule {}
