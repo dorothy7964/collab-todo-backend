@@ -18,6 +18,7 @@ import { NoticeType } from './enums/notice-type.enum';
 import { GetNoticesInput, GetNoticesOutput } from './dtos/get-notices.dto';
 import { GroupMemberService } from '@/group-member/group-member.service';
 import { GetNoticeInput, GetNoticeOutput } from './dtos/get-notice.dto';
+import { UserRole } from '@/user/enums/user-role.enum';
 
 @Injectable()
 export class NoticeService {
@@ -131,6 +132,13 @@ export class NoticeService {
   ): Promise<CreateSystemNoticeOutput> {
     try {
       const { title, content } = createSystemNoticeInput;
+
+      if (owner.role !== UserRole.ADMIN) {
+        return {
+          ok: false,
+          error: '관리자만 시스템 알림을 생성할 수 있습니다',
+        };
+      }
 
       const newNotice = this.notice.create({
         type: NoticeType.SYSTEM,
