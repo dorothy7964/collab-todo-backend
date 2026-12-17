@@ -28,49 +28,43 @@ export class NoticeService {
     private readonly groupMemberService: GroupMemberService,
   ) {}
 
-  // 알림 목록 조회
+  // 알림 목록 조회 (시스템 + 특정 그룹)
   async getNotices(
     user: User,
     getNoticesInput: GetNoticesInput,
   ): Promise<GetoticesOutput> {
     try {
-      const { type, groupId } = getNoticesInput;
-
-      let notices: Notice[] = [];
-      switch (type) {
-        case NoticeType.SYSTEM:
-          notices = await this.notice.find({
-            where: { type: NoticeType.SYSTEM },
-            order: { createdAt: 'DESC' },
-          });
-          break;
-        case NoticeType.GROUP:
-          notices = await this.notice.find({
-            where: { type: NoticeType.GROUP, group: { id: groupId } },
-            order: { createdAt: 'DESC' },
-          });
-          break;
-
-        default:
-          break;
-      }
+      const { groupId } = getNoticesInput;
 
       // 그룹 멤버 여부 확인
-      if (type === NoticeType.GROUP) {
-        const isGroupMember = await this.groupMemberService.findGroupMember(
-          groupId,
-          user.id,
-        );
+      const isGroupMember = await this.groupMemberService.findGroupMember(
+        groupId,
+        user.id,
+      );
 
-        if (!isGroupMember) {
-          return {
-            ok: false,
-            error: '그룹 멤버만 알림 목록을 조회할 수 있습니다.',
-          };
-        }
+      if (!isGroupMember) {
+        return {
+          ok: false,
+          error: '그룹 멤버만 알림 목록을 조회할 수 있습니다.',
+        };
       }
 
-      if (notices.length === 0) {
+      // 시스템 알림 + 해당 그룹 알림 통합 조회
+      const notices = await this.notice
+        .createQueryBuilder('notice')
+        .where('notice.type = :systemType', {
+          systemType: NoticeType.SYSTEM,
+        })
+        .orWhere('notice.type = :groupType AND notice.groupId = :groupId', {
+          groupType: NoticeType.GROUP,
+          groupId,
+        })
+        .orderBy(`CASE WHEN notice.type = :systemType THEN 0 ELSE 1 END`, 'ASC')
+        .addOrderBy('notice.createdAt', 'DESC')
+        .setParameter('systemType', NoticeType.SYSTEM)
+        .getMany();
+
+      if (notices.length === 0 || notices === null) {
         return {
           ok: false,
           error: '조회된 알림이 없습니다.',

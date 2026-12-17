@@ -6,14 +6,10 @@ import {
   ObjectType,
   PartialType,
 } from '@nestjs/graphql';
-import { NoticeType } from '../enums/notice-type.enum';
 import { Notice } from '../entities/notice.entity';
 
 @InputType()
 export class GetNoticesInput {
-  @Field(() => NoticeType)
-  type: NoticeType;
-
   @Field(() => Int, { nullable: true })
   groupId?: number;
 }

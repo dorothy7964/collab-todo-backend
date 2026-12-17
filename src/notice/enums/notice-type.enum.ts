@@ -12,9 +12,9 @@ registerEnumType(NoticeType, {
   name: 'NoticeType',
   description: '시스템 공지 타입',
   valuesMap: {
-    SYSTEM: { description: '시스템 공지' },
-    TODO: { description: '할 일 관련' },
-    GROUP: { description: '그룹 관련' },
-    COMMENT: { description: '댓글 관련' },
+    SYSTEM: { description: '시스템 알림' },
+    TODO: { description: '할 일 관련 알림' },
+    GROUP: { description: '그룹 관련 알림' },
+    COMMENT: { description: '댓글 관련 알림' },
   },
 });
