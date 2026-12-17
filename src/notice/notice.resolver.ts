@@ -25,6 +25,10 @@ import { GetNoticesInput, GetNoticesOutput } from './dtos/get-notices.dto';
 import { GroupNoticeCreatedSubscription } from './dtos/sub-group-create-notice.dto';
 import { Notice } from './entities/notice.entity';
 import { NoticeService } from './notice.service';
+import {
+  UpdateGroupNoticeInput,
+  UpdateGroupNoticeOutput,
+} from './dtos/update-group-notice.dto';
 
 @Resolver(() => Notice)
 export class NoticeResolver {
@@ -102,5 +106,15 @@ export class NoticeResolver {
       authUser,
       createGroupNoticeInput,
     );
+  }
+
+  // 그룹 알림 수정
+  @Role(['USER'])
+  @Mutation(() => UpdateGroupNoticeOutput)
+  async updateNotice(
+    @AuthUser() authUser: User,
+    @Args('input') updateGroupNoticeInput: UpdateGroupNoticeInput,
+  ): Promise<UpdateGroupNoticeOutput> {
+    return this.noticeService.updateNotice(authUser, updateGroupNoticeInput);
   }
 }

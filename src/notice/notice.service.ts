@@ -19,6 +19,10 @@ import { GetNoticesInput, GetNoticesOutput } from './dtos/get-notices.dto';
 import { GroupMemberService } from '@/group-member/group-member.service';
 import { GetNoticeInput, GetNoticeOutput } from './dtos/get-notice.dto';
 import { UserRole } from '@/user/enums/user-role.enum';
+import {
+  UpdateGroupNoticeInput,
+  UpdateGroupNoticeOutput,
+} from './dtos/update-group-notice.dto';
 
 @Injectable()
 export class NoticeService {
@@ -212,6 +216,58 @@ export class NoticeService {
       return {
         ok: false,
         error: '그룹 공지사항을 만들 수 없습니다.',
+      };
+    }
+  }
+
+  // 그룹 알림 수정
+  async updateNotice(
+    user: User,
+    updateGroupNoticeInput: UpdateGroupNoticeInput,
+  ): Promise<UpdateGroupNoticeOutput> {
+    try {
+      const { noticeId, title, content } = updateGroupNoticeInput;
+
+      const notice = await this.notice.findOne({
+        where: { id: noticeId },
+        relations: { group: true },
+      });
+
+      if (!notice) {
+        return {
+          ok: false,
+          error: '그룹 알림이 존재하지 않습니다.',
+        };
+      }
+
+      if (notice.type === NoticeType.SYSTEM) {
+        return {
+          ok: false,
+          error: '시스템 알림은 관리자만 수정할 수 있습니다.',
+        };
+      }
+
+      // 그룹 오너만 수정 가능
+      const isOwner =
+        notice.group.ownerId === user.id && notice.type === NoticeType.GROUP;
+      if (!isOwner) {
+        return {
+          ok: false,
+          error: '그룹장만 공지사항을 수정할 수 있습니다.',
+        };
+      }
+
+      // 알림 수정
+      notice.title = title;
+      notice.content = content;
+
+      await this.notice.save(notice);
+
+      return { ok: true };
+    } catch {
+      return {
+        ok: false,
+        error: '그룹 공지사항을 수정할 수 없습니다.',
       };
     }
   }
