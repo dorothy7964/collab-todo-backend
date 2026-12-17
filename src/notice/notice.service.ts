@@ -15,8 +15,9 @@ import {
 } from './dtos/create-system-notice.dto';
 import { Notice } from './entities/notice.entity';
 import { NoticeType } from './enums/notice-type.enum';
-import { GetNoticesInput, GetoticesOutput } from './dtos/get-notices.dto';
+import { GetNoticesInput, GetNoticesOutput } from './dtos/get-notices.dto';
 import { GroupMemberService } from '@/group-member/group-member.service';
+import { GetNoticeInput, GetNoticeOutput } from './dtos/get-notice.dto';
 
 @Injectable()
 export class NoticeService {
@@ -32,7 +33,7 @@ export class NoticeService {
   async getNotices(
     user: User,
     getNoticesInput: GetNoticesInput,
-  ): Promise<GetoticesOutput> {
+  ): Promise<GetNoticesOutput> {
     try {
       const { groupId } = getNoticesInput;
 
@@ -76,6 +77,49 @@ export class NoticeService {
       return {
         ok: false,
         error: '알림 목록을 조회할 수 없습니다.',
+      };
+    }
+  }
+
+  // 알림 상세조회
+  async getNotice(
+    user: User,
+    getNoticesInput: GetNoticeInput,
+  ): Promise<GetNoticeOutput> {
+    try {
+      const { noticeId } = getNoticesInput;
+
+      const notice = await this.notice.findOne({
+        where: { id: noticeId },
+      });
+
+      if (!notice) {
+        return {
+          ok: false,
+          error: '알림을 찾을 수 없습니다.',
+        };
+      }
+
+      if (notice.type === NoticeType.GROUP) {
+        // 그룹 멤버 여부 확인
+        const isGroupMember = await this.groupMemberService.findGroupMember(
+          notice.group.id,
+          user.id,
+        );
+
+        if (!isGroupMember) {
+          return {
+            ok: false,
+            error: '그룹 멤버만 알림 목록을 조회할 수 있습니다.',
+          };
+        }
+      }
+
+      return { ok: true, notice };
+    } catch {
+      return {
+        ok: false,
+        error: '알림 상세 목록을 조회할 수 없습니다.',
       };
     }
   }

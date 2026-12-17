@@ -20,7 +20,8 @@ import {
   CreateSystemNoticeInput,
   CreateSystemNoticeOutput,
 } from './dtos/create-system-notice.dto';
-import { GetNoticesInput, GetoticesOutput } from './dtos/get-notices.dto';
+import { GetNoticeInput, GetNoticeOutput } from './dtos/get-notice.dto';
+import { GetNoticesInput, GetNoticesOutput } from './dtos/get-notices.dto';
 import { GroupNoticeCreatedSubscription } from './dtos/sub-group-create-notice.dto';
 import { Notice } from './entities/notice.entity';
 import { NoticeService } from './notice.service';
@@ -32,14 +33,24 @@ export class NoticeResolver {
     @Inject(PUB_SUB) private readonly pubSub: PubSub,
   ) {}
 
-  // 알림 목록 조회
+  // 알림 목록 조회 (시스템 + 특정 그룹)
   @Role(['USER'])
-  @Query(() => GetoticesOutput)
+  @Query(() => GetNoticesOutput)
   async getNotices(
     @AuthUser() authUser: User,
     @Args('input') getNoticesInput: GetNoticesInput,
-  ): Promise<GetoticesOutput> {
+  ): Promise<GetNoticesOutput> {
     return this.noticeService.getNotices(authUser, getNoticesInput);
+  }
+
+  // 알림 상세조회
+  @Role(['USER'])
+  @Query(() => GetNoticeOutput)
+  async getNotice(
+    @AuthUser() authUser: User,
+    @Args('input') getNoticeInput: GetNoticeInput,
+  ): Promise<GetNoticeOutput> {
+    return this.noticeService.getNotice(authUser, getNoticeInput);
   }
 
   /* 새 공지 실시간 수신 이벤트 구독 */

@@ -15,7 +15,7 @@ export class GetNoticesInput {
 }
 
 @ObjectType()
-export class GetoticesOutput extends PartialType(CoreOutput) {
+export class GetNoticesOutput extends PartialType(CoreOutput) {
   @Field(() => [Notice], { nullable: true })
   notices?: Notice[];
 }
