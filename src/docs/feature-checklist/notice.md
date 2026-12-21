@@ -18,11 +18,11 @@
 - ✅ 알림 유형 설정
 - ⬜ 알림을 받을 사용자 지정
 - ✅ 알림 생성 시간 기록
-- ⬜ 알림 읽음 상태 기본값 설정 (`false`)
-- ✅ 알림 생성 완료
+- ⬜ 사용자별 확인 기록 생성 (`NoticeConfirmation`)
 - ⬜ 알림 확인 사용자 수 집계 (확인했어요 버튼)
+- ✅ 알림 생성 완료
 
-📋 알림 목록 조회 (getNotices) (시스템 + 특정 그룹)
+### 📋 알림 목록 조회 (`getNotices`) (시스템 + 특정 그룹)
 
 - ✅ 로그인 사용자 확인
 - ✅ 시스템 알림 + 특정 그룹 알림 통합 조회
@@ -31,7 +31,8 @@
 - ✅ 알림 유형별 우선순위 정렬
 - ✅ 생성일 기준 최신순 정렬 (createdAt DESC)
 - ⬜ 최신순 / 오래된순 정렬 옵션
-- ⬜ 사용자별 읽음 상태 조회 (isConfirmed)
+- ⬜ 사용자별 읽음 상태 조회 (`isRead`)
+- ⬜ 사용자별 확인 상태 조회 (`isConfirmed`)
 - ⬜ 읽음 / 읽지 않음 상태별 필터링
 - ⬜ 페이지네이션
 
@@ -41,11 +42,13 @@
 - ✅ 알림 소유자 여부 확인
 - ✅ 알림 기본 정보 조회
 - ✅ 알림 유형 조회
-- ⬜ 읽음 상태 조회
+- ⬜ 사용자별 읽음 상태 조회
+- ⬜ 사용자별 확인 상태 조회
+- ⬜ 알림 확인 사용자 수 조회
 
-### 📝 알림 수정 (updateNotice)
+### 📝 알림 수정 (`updateNotice`)
 
-- ✅알림 존재 여부 확인
+- ✅ 알림 존재 여부 확인
 - ✅ 알림 작성자 여부 확인
 - ✅ 알림 수정 권한 확인
 - ✅ 알림 제목 수정
@@ -75,12 +78,89 @@
 - ⬜ 전체 알림 읽음 처리
 - ⬜ 읽음 처리 시간 기록
 
+### 👥 알림 확인 처리 (`confirmNotice`)
+
+- ⬜ 알림 존재 여부 확인
+- ⬜ 로그인 사용자 확인
+- ⬜ 사용자별 확인 기록 조회
+- ⬜ 확인 기록 생성 또는 업데이트
+- ⬜ 확인 상태 변경 (`isConfirmed = true`)
+- ⬜ 확인 시간 기록 (`confirmedAt`)
+- ⬜ 중복 확인 방지
+- ⬜ 확인 처리 완료
+
+### 👥 알림 확인 사용자 수 집계
+
+- ⬜ 알림별 확인 사용자 수 조회
+- ⬜ 확인한 사용자 수 반환
+- ⬜ 실시간 확인 사용자 수 동기화
+
 ### 🗑️ 알림 삭제 (`deleteNotice`)
 
 - ✅ 알림 존재 여부 확인
 - ✅ 알림 소유자 여부 확인
 - ✅ 알림 삭제 (`deletedAt`)
 - ✅ 알림 삭제 취소 (`restore()`)
+
+<br/><br/>
+
+## 👥 사용자별 알림 확인 기록 (`NOTICE_CONFIRMATION`)
+
+### Entity: `NoticeConfirmation`
+
+- ⬜ Notice와 User 관계 설정
+- ⬜ 사용자별 알림 확인 기록 생성
+- ⬜ 읽음 상태 기본값 설정 (`isRead = false`)
+- ⬜ 읽음 처리 시간 기록 (`readAt`)
+- ⬜ 사용자별 확인 여부 관리 (`isConfirmed`)
+- ⬜ 확인 상태 기본값 설정 (`isConfirmed = false`)
+- ⬜ 알림 확인 시간 기록 (`confirmedAt`)
+- ⬜ 확인 기록 생성 시간 기록 (`createdAt`)
+- ⬜ 확인 기록 수정 시간 기록 (`updatedAt`)
+- ⬜ 동일 사용자 중복 확인 방지 (Unique)
+- ⬜ Notice 삭제 시 확인 기록 처리
+- ⬜ User 삭제 시 확인 기록 처리
+- ⬜ 사용자별 확인 기록 조회
+- ⬜ 알림별 확인 사용자 수 집계
+
+### Entity 필드 구조
+
+| 필드        | 타입                   | 설명           |
+| ----------- | ---------------------- | -------------- |
+| id          | PrimaryGeneratedColumn | 확인 기록 ID   |
+| notice      | ManyToOne              | Notice 관계    |
+| user        | ManyToOne              | User 관계      |
+| isRead      | boolean                | 읽음 여부      |
+| readAt      | Date                   | 읽음 처리 시간 |
+| isConfirmed | boolean                | 확인 여부      |
+| confirmedAt | Date                   | 확인 시간      |
+| createdAt   | Date                   | 생성 시간      |
+| updatedAt   | Date                   | 수정 시간      |
+
+### Unique 제약조건
+
+- `noticeId + userId`
+- 동일한 사용자가 동일한 알림에 중복 확인 기록을 생성하지 못하도록 설정
+
+### Entity 관계 구조
+
+```text
+User
+ └── NoticeConfirmation
+        ├── notice
+        ├── isRead
+        ├── readAt
+        ├── isConfirmed
+        └── confirmedAt
+
+Notice
+ └── NoticeConfirmation
+        ├── user
+        ├── isRead
+        ├── readAt
+        ├── isConfirmed
+        └── confirmedAt
+```
 
 <br/><br/>
 
@@ -98,6 +178,11 @@
 - `isRead = false` : 읽지 않음
 - `isRead = true` : 읽음
 
+### 알림 확인 상태
+
+- `isConfirmed = false` : 확인하지 않음
+- `isConfirmed = true` : 확인 완료
+
 <br/><br/>
 
 ## 📡 실시간 알림 동기화 (GraphQL Subscriptions)
@@ -107,6 +192,7 @@
 - 사용자별 이벤트 분리
 - 별도의 새로고침 없이 알림 목록 동기화
 - 읽지 않은 알림 개수 실시간 동기화
+- 알림 확인 사용자 수 실시간 동기화
 
 ### 📡 실시간 알림 구독 (`noticeCreated`)
 
@@ -123,6 +209,7 @@
 - ⬜ 알림 생성 (`CREATED`)
 - ⬜ 알림 읽음 (`READ`)
 - ⬜ 전체 알림 읽음 (`READ_ALL`)
+- ⬜ 알림 확인 (`CONFIRMED`)
 - ⬜ 알림 삭제 (`DELETED`)
 
 ### 🔐 Subscription 권한
@@ -141,6 +228,7 @@
 - ⬜ 알림 생성 이벤트 수신
 - ⬜ 알림 읽음 이벤트 수신
 - ⬜ 전체 읽음 이벤트 수신
+- ⬜ 알림 확인 이벤트 수신
 - ⬜ 알림 삭제 이벤트 수신
 - ⬜ 구독 연결 종료 테스트
 
@@ -148,17 +236,21 @@
 
 ## Notice 권한
 
-- USER
-  - ⬜ 본인의 알림 조회
-  - ⬜ 본인의 알림 읽음 처리
-  - ⬜ 본인의 전체 알림 읽음 처리
-  - ⬜ 본인의 알림 삭제
-  - ⬜ 본인의 알림 실시간 구독
+### USER
 
-- ADMIN
-  - ⬜ 시스템 공지 생성
-  - ⬜ 전체 사용자 대상 알림 발송
-  - ⬜ 시스템 알림 관리
+- ⬜ 본인의 알림 조회
+- ⬜ 본인의 알림 읽음 처리
+- ⬜ 본인의 전체 알림 읽음 처리
+- ⬜ 본인의 알림 확인 처리
+- ⬜ 본인의 알림 삭제
+- ⬜ 본인의 알림 실시간 구독
+
+### ADMIN
+
+- ⬜ 시스템 공지 생성
+- ⬜ 전체 사용자 대상 알림 발송
+- ⬜ 시스템 알림 관리
+- ⬜ 알림 확인 사용자 수 조회
 
 <br/><br/>
 
@@ -205,6 +297,8 @@
 
 - ⬜ Notice Service
 - ⬜ Notice Resolver
+- ⬜ NoticeConfirmation Service
+- ⬜ NoticeConfirmation Entity 관계 테스트
 
 ### E2E Test
 
@@ -214,9 +308,12 @@
 - ⬜ 읽지 않은 알림 개수 조회
 - ⬜ 알림 읽음 처리
 - ⬜ 전체 알림 읽음 처리
+- ⬜ 알림 확인 처리
+- ⬜ 알림 확인 사용자 수 조회
 - ⬜ 알림 삭제
 - ⬜ 알림 삭제 취소
 - ⬜ 다른 사용자의 알림 접근 차단
+- ⬜ 동일 사용자 중복 확인 방지
 
 <br/><br/>
 
