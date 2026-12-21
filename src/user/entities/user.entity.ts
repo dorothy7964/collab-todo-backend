@@ -9,6 +9,7 @@ import { IsEnum, IsString } from 'class-validator';
 import { BeforeInsert, BeforeUpdate, Column, Entity, OneToMany } from 'typeorm';
 import { UserRole } from '../enums/user-role.enum';
 import { PersonalCategory } from '@/personal-category/entities/personal-category.entity';
+import { NoticeConfirmation } from '@/notice/entities/notice-confirmation.entity';
 
 @InputType('UserInputType', { isAbstract: true })
 @ObjectType()
@@ -57,6 +58,10 @@ export class User extends CoreEntity {
     (personalCategory) => personalCategory.user,
   )
   personalCategories: PersonalCategory[];
+
+  // 사용자의 알림 확인 기록 목록
+  @OneToMany(() => NoticeConfirmation, (confirmation) => confirmation.user)
+  noticeConfirmations: NoticeConfirmation[];
 
   @BeforeInsert()
   @BeforeUpdate()

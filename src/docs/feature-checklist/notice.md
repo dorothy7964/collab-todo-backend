@@ -108,7 +108,7 @@
 
 ### Entity: `NoticeConfirmation`
 
-- ⬜ Notice와 User 관계 설정
+- ✅ Notice와 User 관계 설정
 - ⬜ 사용자별 알림 확인 기록 생성
 - ⬜ 읽음 상태 기본값 설정 (`isRead = false`)
 - ⬜ 읽음 처리 시간 기록 (`readAt`)
@@ -117,7 +117,7 @@
 - ⬜ 알림 확인 시간 기록 (`confirmedAt`)
 - ⬜ 확인 기록 생성 시간 기록 (`createdAt`)
 - ⬜ 확인 기록 수정 시간 기록 (`updatedAt`)
-- ⬜ 동일 사용자 중복 확인 방지 (Unique)
+- ✅ 동일 사용자 중복 확인 방지 (Unique)
 - ⬜ Notice 삭제 시 확인 기록 처리
 - ⬜ User 삭제 시 확인 기록 처리
 - ⬜ 사용자별 확인 기록 조회
