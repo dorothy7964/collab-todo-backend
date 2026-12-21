@@ -251,7 +251,7 @@ export class NoticeService {
         };
       }
 
-      // 그룹 오너만 수정 가능
+      // 그룹장 수정 가능
       const isOwner =
         notice.group.ownerId === user.id && notice.type === NoticeType.GROUP;
       if (!isOwner) {
@@ -283,24 +283,26 @@ export class NoticeService {
     try {
       const { noticeId } = deleteNoticeInput;
 
-      const notice = await this.notice.findOne({ where: { id: noticeId } });
+      const systemNotice = await this.notice.findOne({
+        where: { id: noticeId },
+      });
 
-      if (!notice) {
+      if (!systemNotice) {
         return {
           ok: false,
           error: '해당 시스템 알림은 존재하지 않습니다.',
         };
       }
 
-      if (notice.type !== NoticeType.SYSTEM) {
+      if (systemNotice.type !== NoticeType.SYSTEM) {
         return {
           ok: false,
           error: '시스템 알림만 삭제할 수 있습니다.',
         };
       }
 
-      // 시스템알림 soft Delete
-      await this.notice.softRemove(notice);
+      // 시스템 알림 soft Delete
+      await this.notice.softRemove(systemNotice);
       return {
         ok: true,
       };
@@ -308,6 +310,55 @@ export class NoticeService {
       return {
         ok: false,
         error: '시스템 알림을 삭제할 수 없습니다.',
+      };
+    }
+  }
+
+  // 그룹 알림 삭제
+  async deleteGroupNotice(
+    authUser: User,
+    deleteNoticeInput: DeleteNoticeInput,
+  ): Promise<DeleteNoticeOutput> {
+    try {
+      const { noticeId } = deleteNoticeInput;
+
+      const groupNotice = await this.notice.findOne({
+        where: { id: noticeId },
+        relations: { group: true },
+      });
+
+      if (!groupNotice) {
+        return {
+          ok: false,
+          error: '해당 그룹 알림은 존재하지 않습니다.',
+        };
+      }
+
+      if (groupNotice.type !== NoticeType.GROUP) {
+        return {
+          ok: false,
+          error: '그룹 알림만 삭제할 수 있습니다.',
+        };
+      }
+
+      // 그룹장만 삭제 가능
+      const isOwner = groupNotice.group.ownerId === authUser.id;
+      if (!isOwner) {
+        return {
+          ok: false,
+          error: '그룹장만 공지사항을 삭제할 수 있습니다.',
+        };
+      }
+
+      // 그룹 알림 soft Delete
+      await this.notice.softRemove(groupNotice);
+      return {
+        ok: true,
+      };
+    } catch {
+      return {
+        ok: false,
+        error: '그룹 알림을 삭제할 수 없습니다.',
       };
     }
   }

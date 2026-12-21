@@ -130,4 +130,14 @@ export class NoticeResolver {
   ): Promise<DeleteNoticeOutput> {
     return this.noticeService.deleteSystemNotice(deleteNoticeInput);
   }
+
+  // 그룹 알림 삭제
+  @Role(['USER'])
+  @Mutation(() => DeleteNoticeOutput)
+  async deleteGroupNotice(
+    @AuthUser() authUser: User,
+    @Args('input') deleteNoticeInput: DeleteNoticeInput,
+  ): Promise<DeleteNoticeOutput> {
+    return this.noticeService.deleteGroupNotice(authUser, deleteNoticeInput);
+  }
 }
