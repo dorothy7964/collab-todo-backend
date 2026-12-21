@@ -1,6 +1,8 @@
 import { PUB_SUB } from '@/common/pubsub.constants';
+import { GroupMemberService } from '@/group-member/group-member.service';
 import { GroupService } from '@/group/group.service';
 import { User } from '@/user/entities/user.entity';
+import { UserRole } from '@/user/enums/user-role.enum';
 import { Inject, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { PubSub } from 'graphql-subscriptions';
@@ -13,20 +15,19 @@ import {
   CreateSystemNoticeInput,
   CreateSystemNoticeOutput,
 } from './dtos/create-system-notice.dto';
-import { Notice } from './entities/notice.entity';
-import { NoticeType } from './enums/notice-type.enum';
-import { GetNoticesInput, GetNoticesOutput } from './dtos/get-notices.dto';
-import { GroupMemberService } from '@/group-member/group-member.service';
-import { GetNoticeInput, GetNoticeOutput } from './dtos/get-notice.dto';
-import { UserRole } from '@/user/enums/user-role.enum';
-import {
-  UpdateGroupNoticeInput,
-  UpdateGroupNoticeOutput,
-} from './dtos/update-group-notice.dto';
 import {
   DeleteNoticeInput,
   DeleteNoticeOutput,
 } from './dtos/delete-notice.dto';
+import { GetNoticeInput, GetNoticeOutput } from './dtos/get-notice.dto';
+import { GetNoticesInput, GetNoticesOutput } from './dtos/get-notices.dto';
+import {
+  UpdateGroupNoticeInput,
+  UpdateGroupNoticeOutput,
+} from './dtos/update-group-notice.dto';
+import { Notice } from './entities/notice.entity';
+import { NoticeType } from './enums/notice-type.enum';
+import { NoticeConfirmation } from './entities/notice-confirmation.entity';
 
 @Injectable()
 export class NoticeService {
@@ -34,6 +35,8 @@ export class NoticeService {
     @Inject(PUB_SUB) private readonly pubSub: PubSub,
     @InjectRepository(Notice)
     private readonly notice: Repository<Notice>,
+    @InjectRepository(NoticeConfirmation)
+    private readonly noticeConfirmation: Repository<NoticeConfirmation>,
     private readonly groupService: GroupService,
     private readonly groupMemberService: GroupMemberService,
   ) {}
@@ -206,6 +209,22 @@ export class NoticeService {
       newNotice.group = group;
 
       const notice = await this.notice.save(newNotice);
+
+      // 그룹 멤버 조회
+      const groupMembers =
+        await this.groupMemberService.findMembersByGroupId(groupId);
+
+      // 알림 확인 기록 생성
+      const confirmations = groupMembers.map((member) =>
+        this.noticeConfirmation.create({
+          notice,
+          user: member.user,
+          isRead: false,
+          isConfirmed: false,
+        }),
+      );
+
+      await this.noticeConfirmation.save(confirmations);
 
       // 그룹 공지 생성 이벤트 발행
       await this.pubSub.publish('groupNoticeCreated', {
