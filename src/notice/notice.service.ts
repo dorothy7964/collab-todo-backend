@@ -23,6 +23,10 @@ import {
   UpdateGroupNoticeInput,
   UpdateGroupNoticeOutput,
 } from './dtos/update-group-notice.dto';
+import {
+  DeleteNoticeInput,
+  DeleteNoticeOutput,
+} from './dtos/delete-notice.dto';
 
 @Injectable()
 export class NoticeService {
@@ -268,6 +272,42 @@ export class NoticeService {
       return {
         ok: false,
         error: '그룹 공지사항을 수정할 수 없습니다.',
+      };
+    }
+  }
+
+  // 시스템 알림 삭제
+  async deleteSystemNotice(
+    deleteNoticeInput: DeleteNoticeInput,
+  ): Promise<DeleteNoticeOutput> {
+    try {
+      const { noticeId } = deleteNoticeInput;
+
+      const notice = await this.notice.findOne({ where: { id: noticeId } });
+
+      if (!notice) {
+        return {
+          ok: false,
+          error: '해당 시스템 알림은 존재하지 않습니다.',
+        };
+      }
+
+      if (notice.type !== NoticeType.SYSTEM) {
+        return {
+          ok: false,
+          error: '시스템 알림만 삭제할 수 있습니다.',
+        };
+      }
+
+      // 시스템알림 soft Delete
+      await this.notice.softRemove(notice);
+      return {
+        ok: true,
+      };
+    } catch {
+      return {
+        ok: false,
+        error: '시스템 알림을 삭제할 수 없습니다.',
       };
     }
   }

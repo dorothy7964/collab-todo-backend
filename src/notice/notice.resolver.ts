@@ -29,6 +29,10 @@ import {
   UpdateGroupNoticeInput,
   UpdateGroupNoticeOutput,
 } from './dtos/update-group-notice.dto';
+import {
+  DeleteNoticeInput,
+  DeleteNoticeOutput,
+} from './dtos/delete-notice.dto';
 
 @Resolver(() => Notice)
 export class NoticeResolver {
@@ -116,5 +120,14 @@ export class NoticeResolver {
     @Args('input') updateGroupNoticeInput: UpdateGroupNoticeInput,
   ): Promise<UpdateGroupNoticeOutput> {
     return this.noticeService.updateNotice(authUser, updateGroupNoticeInput);
+  }
+
+  // 시스템 알림 삭제
+  @Role(['ADMIN'])
+  @Mutation(() => DeleteNoticeOutput)
+  async deleteSystemNotice(
+    @Args('input') deleteNoticeInput: DeleteNoticeInput,
+  ): Promise<DeleteNoticeOutput> {
+    return this.noticeService.deleteSystemNotice(deleteNoticeInput);
   }
 }

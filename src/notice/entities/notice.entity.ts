@@ -1,6 +1,12 @@
 import { CoreEntity } from '@/common/entities/core.entity';
 import { Field, InputType, Int, ObjectType } from '@nestjs/graphql';
-import { Column, Entity, ManyToOne, OneToMany } from 'typeorm';
+import {
+  Column,
+  DeleteDateColumn,
+  Entity,
+  ManyToOne,
+  OneToMany,
+} from 'typeorm';
 import { Group } from '../../group/entities/group.entity';
 import { User } from '../../user/entities/user.entity';
 import { NoticeType } from '../enums/notice-type.enum';
@@ -42,4 +48,7 @@ export class Notice extends CoreEntity {
 
   @Field(() => Int, { description: '공지사항을 확인한 사용자 수' })
   confirmationCount: number;
+
+  // 삭제일
+  @DeleteDateColumn({ nullable: true }) deletedAt?: Date;
 }
